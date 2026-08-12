@@ -1,0 +1,2 @@
+kargs = ["module_blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm"]
+match-architectures = ["x86_64"]

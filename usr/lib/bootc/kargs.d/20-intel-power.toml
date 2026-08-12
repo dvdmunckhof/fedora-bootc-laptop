@@ -1,0 +1,10 @@
+# Intel Graphics & PCIe Power Optimizations for Lenovo Legion Y540 (Intel 9th Gen Coffee Lake)
+kargs = [
+    # Framebuffer compression for iGPU power savings on static content
+    "i915.enable_fbc=1",
+    # GuC submission & HuC firmware loading for HW video decoding offload (VA-API)
+    "i915.enable_guc=3",
+    # Aggressive SATA Link Power Management (Min Power / DIPM)
+    "ahci.mobile_lpm_policy=3"
+]
+match-architectures = ["x86_64"]

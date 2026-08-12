@@ -1,0 +1,5 @@
+# bootc-image-builder customization template
+[customizations]
+
+[customizations.kernel]
+append = "quiet"

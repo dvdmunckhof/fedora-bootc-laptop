@@ -1,0 +1,7 @@
+[enpass]
+name=Enpass Repository
+baseurl=https://yum.enpass.io/stable/x86_64/
+enabled=1
+gpgcheck=1
+gpgkey=https://yum.enpass.io/RPM-GPG-KEY-enpass-signing-key
+

@@ -1,0 +1,2 @@
+# Remove Nvidia GPU card (vendor 0x10de) from PCI bus on boot to cut power draw (power/control=auto ensures clean D3 state on suspend/resume)
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{power/control}="auto", ATTR{remove}="1"

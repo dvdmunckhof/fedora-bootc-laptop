@@ -1,0 +1,3 @@
+# Enable Red Hat Graphical Boot (RHGB) splash screen and suppress verbose kernel boot logging
+kargs = ["rhgb", "quiet"]
+match-architectures = ["x86_64"]
