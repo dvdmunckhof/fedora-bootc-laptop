@@ -56,12 +56,12 @@ This repository defines a custom **bootc** (Bootable Container) OS image based o
 > **Requirement**: All future system changes, tweaks, and additions MUST be documented in this section along with a short reason.
 
 * **Nvidia Optimus Power Savings (0W dGPU Draw & Freeze Prevention)**:
-  * Initramfs Exclusion: [`etc/dracut.conf.d/omit-nvidia.conf`](file:///var/home/dvdm/fedora-bootc-laptop/etc/dracut.conf.d/omit-nvidia.conf) — Prevents Nvidia/nouveau drivers from loading in early boot.
+  * Initramfs Exclusion: [`usr/lib/dracut/dracut.conf.d/omit-nvidia.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/dracut/dracut.conf.d/omit-nvidia.conf) — Prevents Nvidia/nouveau drivers from loading in early boot.
   * Bootloader Kernel Arguments: [`usr/lib/bootc/kargs.d/10-nvidia-blacklist.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/10-nvidia-blacklist.toml) — Blacklists dGPU kernel modules to enforce Intel-only mode.
   * PCI Bus Removal: [`usr/lib/udev/rules.d/00-remove-nvidia.rules`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/udev/rules.d/00-remove-nvidia.rules) — Removes Nvidia PCI device to achieve 0W power draw.
   * Audio Interface Blacklist: [`usr/lib/modprobe.d/blacklist-nvidia-audio.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/modprobe.d/blacklist-nvidia-audio.conf) — Disables dGPU HDMI audio to prevent post-suspend probe loops and GNOME Shell freezes.
 * **Intel iGPU & Power Optimizations**:
-  * Early KMS: [`etc/dracut.conf.d/intel-kms.conf`](file:///var/home/dvdm/fedora-bootc-laptop/etc/dracut.conf.d/intel-kms.conf) — Ensures smooth display transition during early boot.
+  * Early KMS: [`usr/lib/dracut/dracut.conf.d/intel-kms.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/dracut/dracut.conf.d/intel-kms.conf) — Ensures smooth display transition during early boot.
   * Power & GuC Kernel Arguments: [`usr/lib/bootc/kargs.d/20-intel-power.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/20-intel-power.toml) — Enables framebuffer compression, GuC/HuC offload, and SATA link power management.
   * Modern VA-API Driver: [`usr/lib/environment.d/10-vaapi.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/environment.d/10-vaapi.conf) — Forces iHD driver for hardware video decoding on Intel Coffee Lake.
   * Hardware Video Decoding: `libva-intel-media-driver` & `libva-utils` — Provides iGPU VA-API acceleration to reduce CPU usage and power consumption.
@@ -69,7 +69,7 @@ This repository defines a custom **bootc** (Bootable Container) OS image based o
 * **Quiet & Graphical Booting**:
   * Splash & Quiet Arguments: [`usr/lib/bootc/kargs.d/30-quiet-boot.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/30-quiet-boot.toml) — Enables Plymouth graphical splash and suppresses verbose kernel boot logs.
 * **Enpass `/opt` Workaround**:
-  * Repository: [`etc/yum.repos.d/enpass.repo`](file:///var/home/dvdm/fedora-bootc-laptop/etc/yum.repos.d/enpass.repo) — Enables official Enpass RPM repo.
+  * Repository: [`usr/share/yum.repos.d/enpass.repo`](file:///var/home/dvdm/fedora-bootc-laptop/usr/share/yum.repos.d/enpass.repo) — Enables official Enpass RPM repo.
   * Build Relocation & Symlink: [`Containerfile`](file:///var/home/dvdm/fedora-bootc-laptop/Containerfile) & [`usr/lib/tmpfiles.d/var-opt.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/tmpfiles.d/var-opt.conf) — Relocates payload to immutable `/usr/lib/enpass` and symlinks it at boot so binaries persist across OS updates (details in [`docs/ENPASS.md`](file:///var/home/dvdm/fedora-bootc-laptop/docs/ENPASS.md)).
 * **Packages**:
   * Firefox removed — Will be installed as flatpak to workaround missing Fedora codecs
