@@ -57,9 +57,10 @@ This repository defines a custom **bootc** (Bootable Container) OS image based o
 
 * **Nvidia Optimus Power Savings (0W dGPU Draw & Freeze Prevention)**:
   * Initramfs Exclusion: [`usr/lib/dracut/dracut.conf.d/omit-nvidia.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/dracut/dracut.conf.d/omit-nvidia.conf) — Prevents Nvidia/nouveau drivers from loading in early boot.
-  * Bootloader Kernel Arguments: [`usr/lib/bootc/kargs.d/10-nvidia-blacklist.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/10-nvidia-blacklist.toml) — Blacklists dGPU kernel modules to enforce Intel-only mode.
-  * PCI Bus Removal: [`usr/lib/udev/rules.d/00-remove-nvidia.rules`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/udev/rules.d/00-remove-nvidia.rules) — Removes Nvidia PCI device to achieve 0W power draw.
+  * Bootloader Kernel Arguments & PCI Stub: [`usr/lib/bootc/kargs.d/10-nvidia-blacklist.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/10-nvidia-blacklist.toml) — Blacklists dGPU modules and binds `pci-stub` to Nvidia GPU/Audio IDs to block `snd_hda_intel` from probing dGPU audio on wake.
+  * PCI Bus Removal: [`usr/lib/udev/rules.d/00-remove-nvidia.rules`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/udev/rules.d/00-remove-nvidia.rules) — Enforces `driver_override=pci-stub` and removes Nvidia PCI devices on boot and post-suspend resume events (`add` and `change`).
   * Audio Interface Blacklist: [`usr/lib/modprobe.d/blacklist-nvidia-audio.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/modprobe.d/blacklist-nvidia-audio.conf) — Disables dGPU HDMI audio to prevent post-suspend probe loops and GNOME Shell freezes.
+  * Ostree Auto-Update Control: [`etc/rpm-ostreed.conf`](file:///var/home/dvdm/fedora-bootc-laptop/etc/rpm-ostreed.conf) — Sets `AutomaticUpdatePolicy=none` to prevent `rpm-ostree`/`gnome-software` background transaction thrashing on wake.
 * **Intel iGPU & Power Optimizations**:
   * Early KMS: [`usr/lib/dracut/dracut.conf.d/intel-kms.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/dracut/dracut.conf.d/intel-kms.conf) — Ensures smooth display transition during early boot.
   * Power & GuC Kernel Arguments: [`usr/lib/bootc/kargs.d/20-intel-power.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/20-intel-power.toml) — Enables framebuffer compression, GuC/HuC offload, and SATA link power management.

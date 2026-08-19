@@ -1,2 +1,4 @@
-kargs = ["module_blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm"]
+# Blacklist dGPU drivers and bind pci-stub to Nvidia GPU/Audio to prevent snd_hda_intel post-suspend probe freezes
+kargs = ["module_blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm", "pci-stub.ids=10de:1f91,10de:10fa"]
 match-architectures = ["x86_64"]
+
