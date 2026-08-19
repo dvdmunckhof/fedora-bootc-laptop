@@ -30,8 +30,7 @@ Empirical log analysis from `journalctl` identified two distinct types of freeze
 ### B. Recurring Multi-Second Screen Freezes During Desktop Use
 * **Sequence of Events**:
   1. **Unsupported GuC Submission**: The kernel argument `i915.enable_guc=3` (GuC submission + HuC loading) was configured. On 9th Gen Coffee Lake (Gen9 GT2), GuC submission is unsupported/broken in the kernel `i915` driver (`GUC: submission disabled`). This forced the driver into fallback submission loops, causing **2–3 second display engine stalls**.
-  2. **Panel Self Refresh (PSR) Power Gating Stalls**: Default Intel Panel Self Refresh (PSR) triggered display pipeline micro-freezes whenever moving the cursor or switching windows post-suspend.
-  3. **Corrupted JS Overview State**: Following the initial 80-second resume hang, GNOME Shell entered an invalid internal state (`JS ERROR: Error: Invalid overview shown transition from SHOWING to SHOWING`), causing overview swipes and window switches to stall Mutter's main event loop.
+  2. **Corrupted JS Overview State**: Following the initial 80-second resume hang, GNOME Shell entered an invalid internal state (`JS ERROR: Error: Invalid overview shown transition from SHOWING to SHOWING`), causing overview swipes and window switches to stall Mutter's main event loop.
 
 ### C. Background OSTree Transaction Thrashing on Wake
 * Upon network reconnect post-resume, `gnome-software` initiated 4–5 back-to-back `rpm-ostree` metadata refreshes and container storage checks (`Fetching ostree-unverified-image:...`), thrashing disk I/O and CPU while GNOME Shell was recovering.
@@ -62,7 +61,7 @@ Four complementary fixes were implemented across the repository to eliminate bot
   ```
 * **Why it works**: S3 resume events emit `change` PCI signals. Matching both `add` and `change` events while setting `driver_override=pci-stub` ensures no driver can attach during bus re-enumeration.
 
-### Fix 3: Intel iGPU Parameter Tuning (`enable_guc=2` & `enable_psr=0`)
+### Fix 3: Intel iGPU Parameter Tuning (`enable_guc=2`)
 * **File**: [`usr/lib/bootc/kargs.d/20-intel-power.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/20-intel-power.toml)
 * **Configuration**:
   ```toml
@@ -70,14 +69,11 @@ Four complementary fixes were implemented across the repository to eliminate bot
       "i915.enable_fbc=1",
       # HuC firmware loading for HW video decoding offload (VA-API); guc=2 avoids broken Gen9 GuC submission
       "i915.enable_guc=2",
-      # Disable Panel Self Refresh (PSR) to prevent post-suspend multi-second screen freezes
-      "i915.enable_psr=0",
       "ahci.mobile_lpm_policy=3"
   ]
   ```
 * **Why it works**:
   * `i915.enable_guc=2`: Loads HuC firmware for hardware VA-API video decoding while disabling broken Gen9 GuC submission.
-  * `i915.enable_psr=0`: Disables Panel Self Refresh to stop multi-second screen freezes during desktop interaction.
 
 ### Fix 4: Disabling Background `rpm-ostree` Auto Updates
 * **File**: [`etc/rpm-ostreed.conf`](file:///var/home/dvdm/fedora-bootc-laptop/etc/rpm-ostreed.conf)
@@ -103,21 +99,18 @@ sudo udevadm control --reload-rules
 # 2. Configure pci-stub modprobe option
 echo "options pci-stub ids=10de:1f91,10de:10fa" | sudo tee /etc/modprobe.d/pci-stub.conf
 
-# 3. Disable Panel Self Refresh live in i915
-echo 0 | sudo tee /sys/module/i915/parameters/enable_psr
-
-# 4. Disable background rpm-ostree updates
+# 3. Disable background rpm-ostree updates
 sudo cp etc/rpm-ostreed.conf /etc/rpm-ostreed.conf
 sudo systemctl restart rpm-ostreed
 
-# 5. Remove any Nvidia dGPU/Audio devices currently left on PCI bus
+# 4. Remove any Nvidia dGPU/Audio devices currently left on PCI bus
 for dev in /sys/bus/pci/devices/0000:01:00.*; do
   if [ -e "$dev" ]; then
     echo 1 | sudo tee "$dev/remove"
   fi
 done
 
-# 6. Reset GNOME Shell session to clear corrupted JS overview state
+# 5. Reset GNOME Shell session to clear corrupted JS overview state
 gnome-session-quit --logout
 ```
 
@@ -142,9 +135,9 @@ To verify that the system is operating cleanly after suspend/resume:
 
 2. **Verify `pci-stub` and Kernel Command Line**:
    ```bash
-   cat /proc/cmdline | grep -E "pci-stub|enable_guc=2|enable_psr=0"
+   cat /proc/cmdline | grep -E "pci-stub|enable_guc=2"
    ```
-   *Expected result*: `pci-stub.ids=10de:1f91,10de:10fa`, `i915.enable_guc=2`, and `i915.enable_psr=0` present.
+   *Expected result*: `pci-stub.ids=10de:1f91,10de:10fa` and `i915.enable_guc=2` present.
 
 3. **Verify No Audio Probe Errors in Journal**:
    ```bash
