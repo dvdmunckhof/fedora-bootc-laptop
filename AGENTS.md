@@ -77,3 +77,6 @@ This repository defines a custom **bootc** (Bootable Container) OS image based o
   * Starship, Ghostty installed — Terminal
   * Firmware Updates: `fwupd` — Manages system BIOS and hardware firmware updates.
   * Starship Shell Init: [`etc/profile.d/starship.sh`](file:///var/home/dvdm/fedora-bootc-laptop/etc/profile.d/starship.sh) — Auto-starts Starship prompt in Bash sessions.
+* **Volatile Journald Storage**:
+  * Volatile Logging: [`usr/lib/systemd/journald.conf.d/00-volatile.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/systemd/journald.conf.d/00-volatile.conf) — Configures systemd-journald to use `Storage=volatile`, storing logs strictly in memory (`/run/log/journal`) to reduce disk writes and storage wear.
+
