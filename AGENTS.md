@@ -70,7 +70,7 @@ This repository defines a custom **bootc** (Bootable Container) OS image based o
 * **Quiet & Graphical Booting**:
   * Splash & Quiet Arguments: [`usr/lib/bootc/kargs.d/30-quiet-boot.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/30-quiet-boot.toml) — Enables Plymouth graphical splash and suppresses verbose kernel boot logs.
 * **Enpass `/opt` Workaround**:
-  * Repository: [`usr/share/yum.repos.d/enpass.repo`](file:///var/home/dvdm/fedora-bootc-laptop/usr/share/yum.repos.d/enpass.repo) — Enables official Enpass RPM repo.
+  * Repository: [`etc/yum.repos.d/enpass.repo`](file:///var/home/dvdm/fedora-bootc-laptop/usr/share/yum.repos.d/enpass.repo) — Enables official Enpass RPM repo.
   * Build Relocation & Symlink: [`Containerfile`](file:///var/home/dvdm/fedora-bootc-laptop/Containerfile) & [`usr/lib/tmpfiles.d/var-opt.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/tmpfiles.d/var-opt.conf) — Relocates payload to immutable `/usr/lib/enpass` and symlinks it at boot so binaries persist across OS updates (details in [`docs/ENPASS.md`](file:///var/home/dvdm/fedora-bootc-laptop/docs/ENPASS.md)).
 * **Packages**:
   * Firefox removed — Will be installed as flatpak to workaround missing Fedora codecs
