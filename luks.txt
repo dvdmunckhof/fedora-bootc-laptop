@@ -1,0 +1,12 @@
+Initializing LUKS for root
+Enrolling root device with TPM
+> systemd-cryptenroll --wipe-slot=all --tpm2-device=auto --unlock-key-file /tmp/.tmpMiSSsx /dev/nvme0n1p4
+New TPM2 token enrolled as key slot 1.
+Wiped slot 0.
+Opening root LUKS device
+Creating boot filesystem (btrfs) on device /dev/nvme0n1p3 (size=534.8 MB)
+> mkfs.btrfs -U 7f022be3-e61a-4c1c-89a2-9aaed6ad6f26 -L boot /dev/nvme0n1p3
+Creating root filesystem (btrfs) on device /dev/mapper/root (size=511.0 GB)
+> mkfs.btrfs -U 1e421075-ea6c-4167-8256-ecab3bf0532d -L root /dev/mapper/root
+Creating ESP filesystem
+> mkfs.fat /dev/nvme0n1p2 -n EFI-SYSTEM
