@@ -1,0 +1,4 @@
+# Secondary SATA Data SSD (sda1) LUKS UUID
+# Required so systemd-cryptsetup-generator activates the volume when luks.uuid is present on cmdline
+kargs = ["luks.uuid=2bea2db8-7539-4fb6-a566-cc183d2e525e"]
+match-architectures = ["x86_64"]

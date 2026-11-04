@@ -311,11 +311,25 @@ sudo systemd-cryptenroll --recovery-key /dev/sda1
 SATA_LUKS_UUID=$(sudo blkid -s UUID -o value /dev/sda1)
 echo "data UUID=${SATA_LUKS_UUID} none tpm2-device=auto,discard,nofail" | sudo tee -a /etc/crypttab
 
-# 4. Configure /etc/fstab (auto-mount @data to ~/data)
+# 4. Add SATA LUKS UUID to Kernel Arguments (CRITICAL)
+# Because 'bootc install to-disk' configures root's 'luks.uuid' on the kernel command line,
+# systemd-cryptsetup-generator enters whitelist mode and skips any /etc/crypttab entry whose
+# UUID is not explicitly listed in luks.uuid=.
+# Add it to the host immediately:
+sudo rpm-ostree kargs --append="luks.uuid=${SATA_LUKS_UUID}"
+# And persist in the container image via usr/lib/bootc/kargs.d/40-luks-data.toml:
+cat <<EOF | sudo tee /usr/lib/bootc/kargs.d/40-luks-data.toml
+# Allow secondary SATA Data SSD (sda1) to be auto-unlocked via systemd-cryptsetup-generator
+kargs = ["luks.uuid=${SATA_LUKS_UUID}"]
+match-architectures = ["x86_64"]
+EOF
+
+# 5. Configure /etc/fstab (auto-mount @data to ~/data)
 # Use /dev/mapper/data so systemd-fstab-generator automatically links dependency to systemd-cryptsetup@data.service
 # Add 'nofail' to prevent emergency mode if unlocking is delayed or disk is missing
 echo "/dev/mapper/data /var/home/dvdm/data btrfs subvol=@data,compress=zstd:1,noatime,nofail,x-systemd.device-timeout=30s 0 0" | sudo tee -a /etc/fstab
 ```
+
 
 ---
 

@@ -81,4 +81,6 @@ This repository defines a custom **bootc** (Bootable Container) OS image based o
   * Volatile Logging: [`usr/lib/systemd/journald.conf.d/00-volatile.conf`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/systemd/journald.conf.d/00-volatile.conf) — Configures systemd-journald to use `Storage=volatile`, storing logs strictly in memory (`/run/log/journal`) to reduce disk writes and storage wear.
 * **OS Installation, TPM2 Disk Encryption & Storage Migration**:
   * Installation & Migration Guide: [`docs/install.md`](file:///var/home/dvdm/fedora-bootc-laptop/docs/install.md) — Detailed guide for Live USB `bootc install to-disk` onto NVMe SSD with passwordless TPM2 disk encryption (LUKS2), post-install SATA SSD migration to encrypted Btrfs (`~/data`), and disaster recovery procedures.
+  * Secondary SATA SSD Auto-Unlock: [`usr/lib/bootc/kargs.d/40-luks-data.toml`](file:///var/home/dvdm/fedora-bootc-laptop/usr/lib/bootc/kargs.d/40-luks-data.toml) & [`etc/crypttab`](file:///var/home/dvdm/fedora-bootc-laptop/etc/crypttab) — Appends SATA LUKS UUID to bootloader arguments so `systemd-cryptsetup-generator` does not skip `/etc/crypttab` processing when root `luks.uuid` is present on `/proc/cmdline`.
+
 
