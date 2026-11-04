@@ -1,4 +1,4 @@
-FROM quay.io/fedora/fedora-silverblue:44
+FROM quay.io/fedora/fedora-silverblue:45
 
 # Label container as bootc compatible
 LABEL containers.bootc=1
@@ -12,7 +12,7 @@ COPY etc/ /etc/
 
 # 3. Enable repositories, install packages, and clean caches in a single layer
 RUN <<EOF
-set -e
+set -ex
 mkdir -p /var/opt
 dnf copr enable -y scottames/ghostty
 dnf copr enable -y atim/starship
@@ -36,7 +36,7 @@ EOF
 
 # 4. Regenerate initramfs with Nvidia driver omissions & Early Intel KMS
 RUN <<EOF
-set -e
+set -ex
 kver=$(cd /usr/lib/modules && echo *)
 DRACUT_NO_XATTR=1 dracut --no-hostonly --add "ostree" --reproducible -vf "/usr/lib/modules/${kver}/initramfs.img" "${kver}"
 rm -rf /var/cache/* /var/log/* /var/tmp/* /tmp/*
